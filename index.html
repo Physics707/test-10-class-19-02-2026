@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест: Электрический ток в полупроводниках</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070b14;
+    --bg2: #0d1424;
+    --bg3: #111c2e;
+    --cyan: #00f5ff;
+    --cyan-dim: #00c8d4;
+    --magenta: #ff00aa;
+    --green: #00ff88;
+    --orange: #ff6b00;
+    --text: #c8d8f0;
+    --text-dim: #6a82a0;
+    --border: #1a2840;
+    --glow-cyan: 0 0 8px #00f5ff, 0 0 20px #00f5ff55, 0 0 40px #00f5ff22;
+    --glow-magenta: 0 0 8px #ff00aa, 0 0 20px #ff00aa55;
+    --glow-green: 0 0 8px #00ff88, 0 0 20px #00ff8855;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Exo 2', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 30% 20%, rgba(0,245,255,0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, rgba(255,0,170,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+    animation: bgPulse 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes bgPulse {
+    from { opacity: 0.5; }
+    to { opacity: 1; }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .screen {
+    width: 100%;
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .screen.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* CARD */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), var(--magenta), transparent);
+  }
+
+  /* LOGO / HEADER */
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(14px, 3vw, 20px);
+    font-weight: 900;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    text-shadow: var(--glow-cyan);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+  }
+
+  /* DISCLAIMER */
+  .disclaimer-box {
+    background: rgba(255,107,0,0.06);
+    border: 1px solid rgba(255,107,0,0.3);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+  }
+
+  .disclaimer-box h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--orange);
+    text-shadow: 0 0 10px var(--orange);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .disclaimer-box h3::before {
+    content: '⚠';
+    font-size: 16px;
+  }
+
+  .disclaimer-box p {
+    font-size: 13.5px;
+    color: #a0b4cc;
+    line-height: 1.7;
+    margin-bottom: 10px;
+  }
+
+  .disclaimer-box p:last-child { margin-bottom: 0; }
+
+  .disclaimer-box strong { color: var(--cyan); }
+
+  /* FORM */
+  .form-group {
+    margin-bottom: 22px;
+  }
+
+  .form-group label {
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .form-group input[type="text"] {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    caret-color: var(--cyan);
+    /* Smooth caret */
+    caret-shape: bar;
+  }
+
+  .form-group input[type="text"]:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0,245,255,0.1), inset 0 0 20px rgba(0,245,255,0.03);
+  }
+
+  .select-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .select-group { }
+
+  .radio-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .radio-option {
+    flex: 1;
+    min-width: 80px;
+    position: relative;
+  }
+
+  .radio-option input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .radio-option label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 16px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    transition: all 0.25s;
+    text-transform: none;
+    margin-bottom: 0;
+  }
+
+  .radio-option input:checked + label {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(0,245,255,0.07);
+    box-shadow: var(--glow-cyan);
+  }
+
+  .radio-option label:hover {
+    border-color: rgba(0,245,255,0.4);
+    color: var(--text);
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 32px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 0; height: 0;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.4s, height 0.4s, opacity 0.4s;
+    opacity: 0;
+  }
+
+  .btn:active::after {
+    width: 200px; height: 200px;
+    opacity: 0;
+  }
+
+  .btn-primary {
+    background: transparent;
+    border: 1.5px solid var(--cyan-dim);
+    color: var(--cyan-dim);
+  }
+
+  .btn-primary:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: var(--glow-cyan);
+    background: rgba(0,245,255,0.05);
+  }
+
+  .btn-primary.neon-active {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: var(--glow-cyan);
+    background: rgba(0,245,255,0.07);
+  }
+
+  .btn-primary.neon-active:hover {
+    box-shadow: 0 0 12px #00f5ff, 0 0 30px #00f5ff66, 0 0 60px #00f5ff33;
+  }
+
+  .btn-full { width: 100%; }
+
+  /* QUIZ */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .q-meta {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+  }
+
+  .q-number {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--cyan);
+    text-shadow: var(--glow-cyan);
+  }
+
+  /* TIMER */
+  .timer-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .timer-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .timer-display {
+    font-family: 'Orbitron', monospace;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--green);
+    text-shadow: var(--glow-green);
+    transition: color 0.5s, text-shadow 0.5s;
+    min-width: 60px;
+    text-align: right;
+  }
+
+  .timer-display.warning {
+    color: var(--orange);
+    text-shadow: 0 0 8px var(--orange), 0 0 20px rgba(255,107,0,0.5);
+    animation: timerPulse 0.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes timerPulse {
+    from { opacity: 1; }
+    to { opacity: 0.5; }
+  }
+
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--bg3);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 8px var(--cyan);
+  }
+
+  /* QUESTION */
+  .question-text {
+    font-size: clamp(15px, 2.5vw, 17px);
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.65;
+    margin-bottom: 26px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .q-type-badge {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+  }
+
+  .badge-theory {
+    background: rgba(0,245,255,0.08);
+    border: 1px solid rgba(0,245,255,0.25);
+    color: var(--cyan);
+  }
+
+  .badge-calc {
+    background: rgba(255,0,170,0.08);
+    border: 1px solid rgba(255,0,170,0.25);
+    color: var(--magenta);
+  }
+
+  /* ANSWER OPTIONS */
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .option-item {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .option-item input {
+    position: absolute;
+    opacity: 0;
+    width: 0; height: 0;
+  }
+
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.25s;
+    user-select: none;
+    line-height: 1.55;
+    font-size: 14.5px;
+  }
+
+  .option-label:hover {
+    border-color: rgba(0,245,255,0.3);
+    background: rgba(0,245,255,0.03);
+  }
+
+  .option-marker {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    transition: all 0.25s;
+    margin-top: 1px;
+  }
+
+  .option-item input:checked + .option-label {
+    border-color: var(--cyan);
+    background: rgba(0,245,255,0.06);
+    box-shadow: 0 0 6px rgba(0,245,255,0.2), inset 0 0 20px rgba(0,245,255,0.03);
+    color: var(--cyan);
+  }
+
+  .option-item input:checked + .option-label .option-marker {
+    border-color: var(--cyan);
+    background: var(--cyan);
+    color: var(--bg);
+    box-shadow: var(--glow-cyan);
+  }
+
+  /* NUMERIC INPUT */
+  .numeric-input-wrap {
+    margin-bottom: 28px;
+  }
+
+  .numeric-input-wrap label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .numeric-input-wrap input[type="text"] {
+    width: 100%;
+    max-width: 240px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 22px;
+    letter-spacing: 4px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    caret-color: var(--cyan);
+    text-align: center;
+    /* Prevent cursor jump */
+    direction: ltr;
+  }
+
+  .numeric-input-wrap input[type="text"]:focus {
+    border-color: var(--magenta);
+    box-shadow: 0 0 0 3px rgba(255,0,170,0.1), var(--glow-magenta);
+    color: var(--magenta);
+  }
+
+  .numeric-input-wrap input[type="text"]:not(:placeholder-shown) {
+    border-color: var(--magenta);
+    color: var(--magenta);
+    box-shadow: var(--glow-magenta);
+  }
+
+  /* ANTICHEAT OVERLAY */
+  .anticheat-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(7,11,20,0.97);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+    text-align: center;
+    padding: 30px;
+  }
+
+  .anticheat-overlay.show { display: flex; }
+
+  .anticheat-icon {
+    font-size: 64px;
+    animation: shake 0.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes shake {
+    from { transform: rotate(-5deg) scale(1); }
+    to { transform: rotate(5deg) scale(1.05); }
+  }
+
+  .anticheat-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(18px, 4vw, 28px);
+    font-weight: 900;
+    color: var(--magenta);
+    text-shadow: var(--glow-magenta);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .anticheat-desc {
+    color: var(--text-dim);
+    font-size: 14px;
+    max-width: 400px;
+    line-height: 1.6;
+  }
+
+  /* RESULTS */
+  .result-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .result-score-big {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(52px, 10vw, 80px);
+    font-weight: 900;
+    color: var(--cyan);
+    text-shadow: var(--glow-cyan);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .result-score-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .result-cell {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+
+  .result-cell-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .result-cell-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .result-anticheat-note {
+    background: rgba(255,0,170,0.06);
+    border: 1px solid rgba(255,0,170,0.25);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--magenta);
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  .send-status {
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-top: 20px;
+    min-height: 20px;
+  }
+
+  .send-status.success { color: var(--green); text-shadow: var(--glow-green); }
+  .send-status.error { color: var(--magenta); }
+
+  /* Scanline effect */
+  .scanlines {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+  }
+
+  @media (max-width: 600px) {
+    .card { padding: 24px 18px; }
+    .select-grid { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: 1fr; }
+    .quiz-header { flex-direction: column; align-items: flex-start; }
+    .timer-wrap { align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+<div id="anticheatOverlay" class="anticheat-overlay">
+  <div class="anticheat-icon">🔴</div>
+  <div class="anticheat-title">Попытка зафиксирована</div>
+  <div class="anticheat-desc">Вы покинули вкладку или свернули окно. Тест автоматически завершён и зафиксирован как попытка.</div>
+</div>
+
+<div class="container">
+  <!-- SCREEN 1: Disclaimer + Input -->
+  <div class="screen active" id="screenStart">
+    <div class="card">
+      <div class="logo">Физика · Тест</div>
+      <div class="subtitle">Электрический ток в полупроводниках</div>
+
+      <div class="disclaimer-box">
+        <h3>Правила тестирования</h3>
+        <p>Тест содержит <strong>10 вопросов</strong>: 7 теоретических и 3 расчётных. На каждый вопрос отведено <strong>90 секунд</strong>.</p>
+        <p>Возврат к предыдущим вопросам <strong>невозможен</strong>. После выбора ответа нажмите «Далее».</p>
+        <p><strong>Античит активен:</strong> при переходе на другую вкладку, сворачивании окна или блокировке экрана тест немедленно завершится и результат будет отправлен учителю.</p>
+        <p>По истечении таймера вопрос автоматически переходит на следующий без засчитывания баллов.</p>
+      </div>
+
+      <div class="form-group">
+        <label>Фамилия и Имя</label>
+        <input type="text" id="inputName" placeholder=" " autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="select-grid">
+        <div class="select-group">
+          <div class="form-group">
+            <label>Класс</label>
+            <div class="radio-group">
+              <div class="radio-option">
+                <input type="radio" name="klass" id="k10b" value="10Б">
+                <label for="k10b">10Б</label>
+              </div>
+              <div class="radio-option">
+                <input type="radio" name="klass" id="k10g" value="10Г">
+                <label for="k10g">10Г</label>
+              </div>
+              <div class="radio-option">
+                <input type="radio" name="klass" id="k10d" value="10Д">
+                <label for="k10d">10Д</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="select-group">
+          <div class="form-group">
+            <label>Вариант</label>
+            <div class="radio-group">
+              <div class="radio-option">
+                <input type="radio" name="variant" id="v1" value="1">
+                <label for="v1">Вариант 1</label>
+              </div>
+              <div class="radio-option">
+                <input type="radio" name="variant" id="v2" value="2">
+                <label for="v2">Вариант 2</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="btnStart" onclick="startTest()">
+        <span>Начать тест</span>
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: Quiz -->
+  <div class="screen" id="screenQuiz">
+    <div class="card">
+      <div class="quiz-header">
+        <div>
+          <div class="q-meta" id="qMeta">Вопрос 1 из 10</div>
+          <div class="q-number" id="qNumber">#01</div>
+        </div>
+        <div class="timer-wrap">
+          <div class="timer-label">Осталось</div>
+          <div class="timer-display" id="timerDisplay">1:30</div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progressBar" style="width:10%"></div>
+      </div>
+      <div id="qTypeBadge"></div>
+      <div class="question-text" id="questionText"></div>
+      <div id="answerArea"></div>
+      <button class="btn btn-primary btn-full" id="btnNext" onclick="nextQuestion()">
+        <span>Далее</span>
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: Results -->
+  <div class="screen" id="screenResult">
+    <div class="card">
+      <div class="logo">Результат</div>
+      <div class="subtitle">Тест завершён</div>
+      <div class="result-header">
+        <div class="result-score-big" id="resBig">0/10</div>
+        <div class="result-score-label">Набрано баллов</div>
+      </div>
+      <div id="anticheatNote"></div>
+      <div class="result-grid">
+        <div class="result-cell">
+          <div class="result-cell-label">Ученик</div>
+          <div class="result-cell-value" id="resName">—</div>
+        </div>
+        <div class="result-cell">
+          <div class="result-cell-label">Класс</div>
+          <div class="result-cell-value" id="resClass">—</div>
+        </div>
+        <div class="result-cell">
+          <div class="result-cell-label">Вариант</div>
+          <div class="result-cell-value" id="resVariant">—</div>
+        </div>
+        <div class="result-cell">
+          <div class="result-cell-label">Попытка</div>
+          <div class="result-cell-value" id="resAttempt">—</div>
+        </div>
+      </div>
+      <div class="send-status" id="sendStatus">Отправка результатов...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ===== GOOGLE APPS SCRIPT URL =====
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxZdFvEST7_YAo78z_8YLIiujGOFLtcxOJxwQuGnotxLwQE7-jQwYgVD4wf40tRyRnw/exec';
+
+// ===== QUESTIONS =====
+const QUESTIONS_V1 = [
+  // --- 7 THEORETICAL ---
+  {
+    type: 'theory',
+    text: 'Какие вещества относятся к полупроводникам?',
+    options: [
+      'Вещества, удельное сопротивление которых при комнатной температуре составляет 10⁻⁵–10⁷ Ом·м',
+      'Только металлы с высоким сопротивлением',
+      'Вещества с нулевым сопротивлением при охлаждении',
+      'Только органические соединения с сопряжёнными связями'
+    ],
+    correct: 0
+  },
+  {
+    type: 'theory',
+    text: 'Что такое собственная проводимость полупроводника?',
+    options: [
+      'Проводимость, обусловленная исключительно примесными атомами',
+      'Проводимость чистого полупроводника за счёт тепловой генерации пар электрон–дырка',
+      'Проводимость, возникающая только при освещении кристалла',
+      'Проводимость, обусловленная движением только ионов кристаллической решётки'
+    ],
+    correct: 1
+  },
+  {
+    type: 'theory',
+    text: 'Как изменяется электрическое сопротивление полупроводника при нагревании?',
+    options: [
+      'Сопротивление увеличивается — как у металлов',
+      'Сопротивление не изменяется',
+      'Сопротивление уменьшается, так как растёт концентрация носителей заряда',
+      'Сопротивление сначала уменьшается, затем резко возрастает'
+    ],
+    correct: 2
+  },
+  {
+    type: 'theory',
+    text: 'Как изменяется сопротивление полупроводника при освещении?',
+    options: [
+      'Сопротивление увеличивается из-за нагрева кристалла',
+      'Сопротивление уменьшается вследствие фотогенерации носителей заряда — фотопроводимость',
+      'Сопротивление не изменяется',
+      'Сопротивление изменяется только в диапазоне инфракрасного излучения'
+    ],
+    correct: 1
+  },
+  {
+    type: 'theory',
+    text: 'Какую проводимость называют примесной?',
+    options: [
+      'Проводимость, возникающую в результате примеси кислорода при выплавке',
+      'Проводимость, обусловленную носителями заряда, создаваемыми атомами примеси в кристалле полупроводника',
+      'Проводимость, характерную для полупроводника при очень высоких температурах',
+      'Проводимость, связанную с движением ионов примеси по кристаллу'
+    ],
+    correct: 1
+  },
+  {
+    type: 'theory',
+    text: 'Какие примеси называют донорными, а какие — акцепторными?',
+    options: [
+      'Донорные — трёхвалентные (отдают дырки), акцепторные — пятивалентные (принимают дырки)',
+      'Донорные — пятивалентные (отдают электроны, создают n-тип), акцепторные — трёхвалентные (захватывают электроны, создают p-тип)',
+      'Донорные и акцепторные — одни и те же атомы при разных температурах',
+      'Донорные — металлические примеси, акцепторные — неметаллические'
+    ],
+    correct: 1
+  },
+  {
+    type: 'theory',
+    text: 'Какими основными свойствами обладает p-n-переход? Как устроен транзистор?',
+    options: [
+      'p-n-переход обладает односторонней проводимостью (выпрямление). Транзистор состоит из двух p-n-переходов (эмиттер–база–коллектор) и позволяет усиливать сигнал',
+      'p-n-переход проводит ток одинаково в обоих направлениях. Транзистор — это просто два диода, включённых последовательно',
+      'p-n-переход излучает свет при прямом смещении. Транзистор содержит три одинаковых p-n-перехода',
+      'p-n-переход обладает ёмкостными свойствами только при обратном смещении. Транзистор — это резистор с управляемым сопротивлением без p-n-переходов'
+    ],
+    correct: 0
+  },
+  // --- 3 CALCULATION (variant 1) ---
+  {
+    type: 'calc',
+    text: 'При нагреве полупроводника концентрация носителей заряда удвоилась. Сопротивление образца было 200 Ом. Чему стало равно сопротивление (в омах)? (Считать, что сопротивление обратно пропорционально концентрации носителей.)',
+    answer: 100,
+    unit: 'Ом'
+  },
+  {
+    type: 'calc',
+    text: 'Через p-n-переход при прямом смещении течёт ток 30 мА. Напряжение на переходе 0,6 В. Найдите мощность, рассеиваемую на переходе (в мВт). Введите целое число.',
+    answer: 18,
+    unit: 'мВт'
+  },
+  {
+    type: 'calc',
+    text: 'В схеме с транзистором ток базы равен 0,05 мА, коэффициент усиления по току β = 100. Найдите ток коллектора (в мА). Введите целое число.',
+    answer: 5,
+    unit: 'мА'
+  }
+];
+
+const QUESTIONS_V2 = [
+  // --- 7 THEORETICAL (same topics, shuffled/different wording) ---
+  {
+    type: 'theory',
+    text: 'По каким признакам вещество относят к классу полупроводников?',
+    options: [
+      'Только по цвету и блеску кристалла',
+      'По значению удельного сопротивления 10⁻⁵–10⁷ Ом·м и его уменьшению при нагревании',
+      'По абсолютному нулю проводимости при комнатной температуре',
+      'По наличию свободных ионов в объёме кристалла'
+    ],
+    correct: 1
+  },
+  {
+    type: 'theory',
+    text: 'В чём физический смысл собственной проводимости полупроводников?',
+    options: [
+      'Она обусловлена движением ионов кристаллической решётки при высоких температурах',
+      'Она возникает за счёт внешнего источника тока',
+      'Она обусловлена тепловым разрывом ковалентных связей с образованием пар электрон–дырка',
+      'Она характерна только для полупроводников с примесями'
+    ],
+    correct: 2
+  },
+  {
+    type: 'theory',
+    text: 'Объясните поведение сопротивления полупроводника при нагреве.',
+    options: [
+      'Нагрев увеличивает сопротивление из-за усиления колебаний решётки — аналогично металлам',
+      'Нагрев уменьшает сопротивление: тепловая генерация увеличивает число носителей заряда',
+      'Нагрев не влияет на сопротивление полупроводника',
+      'При нагреве сопротивление сначала растёт, потом падает до нуля'
+    ],
+    correct: 1
+  },
+  {
+    type: 'theory',
+    text: 'Что такое фотопроводимость полупроводников?',
+    options: [
+      'Способность полупроводника излучать свет при пропускании тока',
+      'Уменьшение сопротивления полупроводника под действием света вследствие генерации дополнительных носителей заряда',
+      'Увеличение сопротивления полупроводника при освещении',
+      'Появление ЭМ-излучения при рекомбинации электронов и дырок'
+    ],
+    correct: 1
+  },
+  {
+    type: 'theory',
+    text: 'Чем примесная проводимость отличается от собственной?',
+    options: [
+      'Примесная возникает только при очень высоких температурах, собственная — при комнатной',
+      'При примесной проводимости носители создаются атомами примеси, а не тепловым разрывом связей',
+      'Примесная проводимость характерна только для жидких полупроводников',
+      'Они ничем не отличаются — это синонимы'
+    ],
+    correct: 1
+  },
+  {
+    type: 'theory',
+    text: 'Объясните разницу между донорными и акцепторными примесями.',
+    options: [
+      'Донорные примеси создают p-тип проводимости, акцепторные — n-тип',
+      'Донорные (пятивалентные) отдают электрон в зону проводимости (n-тип); акцепторные (трёхвалентные) создают дырку (p-тип)',
+      'Донорные — это металлические включения, акцепторные — диэлектрические',
+      'Донорные и акцепторные примеси влияют только на оптические свойства кристалла'
+    ],
+    correct: 1
+  },
+  {
+    type: 'theory',
+    text: 'Как работает p-n-переход и каков принцип работы биполярного транзистора?',
+    options: [
+      'p-n-переход не проводит ток ни при каком напряжении. Транзистор работает на принципе сверхпроводимости',
+      'p-n-переход при прямом смещении проводит ток хорошо, при обратном — почти не проводит. Транзистор (два p-n-перехода) усиливает ток: малый ток базы управляет большим током коллектора',
+      'p-n-переход проводит ток только в обратном направлении. Транзистор усиливает только напряжение',
+      'p-n-переход работает только при температуре ниже 0°C. Транзистор состоит из одного p-n-перехода'
+    ],
+    correct: 1
+  },
+  // --- 3 CALCULATION (variant 2) ---
+  {
+    type: 'calc',
+    text: 'Сопротивление полупроводника при комнатной температуре равно 400 Ом. После нагрева концентрация носителей увеличилась в 4 раза. Чему стало равно сопротивление (в омах)?',
+    answer: 100,
+    unit: 'Ом'
+  },
+  {
+    type: 'calc',
+    text: 'Через p-n-переход при прямом смещении течёт ток 50 мА, напряжение 0,5 В. Найдите мощность, рассеиваемую на переходе (в мВт). Введите целое число.',
+    answer: 25,
+    unit: 'мВт'
+  },
+  {
+    type: 'calc',
+    text: 'Ток базы транзистора 0,02 мА, коэффициент усиления β = 200. Найдите ток коллектора (в мА). Введите целое число.',
+    answer: 4,
+    unit: 'мА'
+  }
+];
+
+// ===== STATE =====
+let state = {
+  name: '',
+  klass: '',
+  variant: '',
+  questions: [],
+  currentQ: 0,
+  score: 0,
+  answers: [],
+  timerInterval: null,
+  timeLeft: 90,
+  anticheat: false,
+  attemptNumber: 1,
+  finished: false
+};
+
+// ===== UTILS =====
+function $(id) { return document.getElementById(id); }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+// ===== ANTICHEAT =====
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state.currentQ >= 0 && !state.finished && $('screenQuiz').classList.contains('active')) {
+    triggerAnticheat();
+  }
+});
+
+window.addEventListener('blur', () => {
+  if (!state.finished && $('screenQuiz').classList.contains('active')) {
+    triggerAnticheat();
+  }
+});
+
+function triggerAnticheat() {
+  if (state.finished) return;
+  clearInterval(state.timerInterval);
+  state.anticheat = true;
+  state.finished = true;
+  $('anticheatOverlay').classList.add('show');
+  setTimeout(() => {
+    $('anticheatOverlay').classList.remove('show');
+    showResults();
+  }, 3000);
+}
+
+// ===== START =====
+function startTest() {
+  const name = $('inputName').value.trim();
+  const klass = document.querySelector('input[name="klass"]:checked');
+  const variant = document.querySelector('input[name="variant"]:checked');
+
+  if (!name) { alert('Введите Фамилию и Имя'); return; }
+  if (!klass) { alert('Выберите класс'); return; }
+  if (!variant) { alert('Выберите вариант'); return; }
+
+  state.name = name;
+  state.klass = klass.value;
+  state.variant = variant.value;
+  state.questions = variant.value === '1' ? QUESTIONS_V1 : QUESTIONS_V2;
+  state.currentQ = 0;
+  state.score = 0;
+  state.answers = [];
+  state.anticheat = false;
+  state.finished = false;
+  state.attemptNumber = parseInt(localStorage.getItem('attempt_' + name) || '0') + 1;
+  localStorage.setItem('attempt_' + name, state.attemptNumber);
+
+  showScreen('screenQuiz');
+  renderQuestion();
+}
+
+// ===== TIMER =====
+function startTimer() {
+  state.timeLeft = 90;
+  updateTimerDisplay();
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    state.timeLeft--;
+    updateTimerDisplay();
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerInterval);
+      // Auto-advance without scoring
+      state.answers.push({ q: state.currentQ, given: null, correct: false });
+      state.currentQ++;
+      if (state.currentQ >= state.questions.length) {
+        state.finished = true;
+        showResults();
+      } else {
+        renderQuestion();
+      }
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = $('timerDisplay');
+  const m = Math.floor(state.timeLeft / 60);
+  const s = state.timeLeft % 60;
+  el.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+  if (state.timeLeft <= 20) {
+    el.classList.add('warning');
+  } else {
+    el.classList.remove('warning');
+  }
+}
+
+// ===== RENDER QUESTION =====
+function renderQuestion() {
+  const q = state.questions[state.currentQ];
+  const idx = state.currentQ;
+  const total = state.questions.length;
+
+  $('qMeta').textContent = `Вопрос ${idx + 1} из ${total}`;
+  $('qNumber').textContent = `#${String(idx + 1).padStart(2, '0')}`;
+  $('progressBar').style.width = `${((idx + 1) / total) * 100}%`;
+
+  const badge = $('qTypeBadge');
+  if (q.type === 'theory') {
+    badge.innerHTML = '<span class="q-type-badge badge-theory">Теоретический</span>';
+  } else {
+    badge.innerHTML = '<span class="q-type-badge badge-calc">Расчётный</span>';
+  }
+
+  $('questionText').textContent = q.text;
+
+  const area = $('answerArea');
+  const btnNext = $('btnNext');
+  btnNext.classList.remove('neon-active');
+
+  if (q.type === 'theory') {
+    let html = '<div class="options-list" id="optionsList">';
+    q.options.forEach((opt, i) => {
+      html += `
+        <label class="option-item">
+          <input type="radio" name="qanswer" value="${i}" onchange="onOptionSelected()">
+          <div class="option-label">
+            <div class="option-marker">${String.fromCharCode(65 + i)}</div>
+            <span>${opt}</span>
+          </div>
+        </label>`;
+    });
+    html += '</div>';
+    area.innerHTML = html;
+  } else {
+    area.innerHTML = `
+      <div class="numeric-input-wrap">
+        <label>Введите целое число — ответ (${q.unit})</label>
+        <input type="text" id="numericAnswer" inputmode="numeric" pattern="-?[0-9]*"
+          autocomplete="off" spellcheck="false" placeholder="0"
+          oninput="onNumericInput(this)">
+      </div>`;
+    // Prevent cursor jump: handle input carefully
+    const ni = $('numericAnswer');
+    ni.addEventListener('keydown', function(e) {
+      const allowed = ['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Enter','-'];
+      if (allowed.includes(e.key) || (e.key >= '0' && e.key <= '9')) return;
+      e.preventDefault();
+    });
+  }
+
+  startTimer();
+}
+
+function onOptionSelected() {
+  $('btnNext').classList.add('neon-active');
+}
+
+function onNumericInput(el) {
+  // Keep cursor position stable
+  const val = el.value.replace(/[^0-9\-]/g, '');
+  const pos = el.selectionStart;
+  if (el.value !== val) {
+    el.value = val;
+    // Restore cursor
+    try { el.setSelectionRange(pos, pos); } catch(e) {}
+  }
+  if (val !== '' && val !== '-') {
+    $('btnNext').classList.add('neon-active');
+  } else {
+    $('btnNext').classList.remove('neon-active');
+  }
+}
+
+// ===== NEXT =====
+function nextQuestion() {
+  clearInterval(state.timerInterval);
+  const q = state.questions[state.currentQ];
+  let correct = false;
+
+  if (q.type === 'theory') {
+    const sel = document.querySelector('input[name="qanswer"]:checked');
+    if (sel !== null) {
+      const given = parseInt(sel.value);
+      correct = given === q.correct;
+      state.answers.push({ q: state.currentQ, given, correct });
+      if (correct) state.score++;
+    } else {
+      state.answers.push({ q: state.currentQ, given: null, correct: false });
+    }
+  } else {
+    const ni = $('numericAnswer');
+    if (ni) {
+      const given = parseInt(ni.value);
+      if (!isNaN(given)) {
+        correct = given === q.answer;
+        state.answers.push({ q: state.currentQ, given, correct });
+        if (correct) state.score++;
+      } else {
+        state.answers.push({ q: state.currentQ, given: null, correct: false });
+      }
+    }
+  }
+
+  state.currentQ++;
+  if (state.currentQ >= state.questions.length) {
+    state.finished = true;
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ===== RESULTS =====
+function showResults() {
+  clearInterval(state.timerInterval);
+  showScreen('screenResult');
+
+  $('resBig').textContent = `${state.score}/${state.questions.length}`;
+  $('resName').textContent = state.name;
+  $('resClass').textContent = state.klass;
+  $('resVariant').textContent = `Вариант ${state.variant}`;
+  $('resAttempt').textContent = `#${state.attemptNumber}`;
+
+  const note = $('anticheatNote');
+  if (state.anticheat) {
+    note.innerHTML = '<div class="result-anticheat-note">⚠ Тест завершён системой античита (смена вкладки / сворачивание окна)</div>';
+  } else {
+    note.innerHTML = '';
+  }
+
+  sendResults();
+}
+
+// ===== SEND =====
+async function sendResults() {
+  const payload = {
+    name: state.name,
+    klass: state.klass,
+    variant: state.variant,
+    score: state.score,
+    total: state.questions.length,
+    attempt: state.attemptNumber,
+    anticheat: state.anticheat,
+    timestamp: new Date().toISOString()
+  };
+
+  $('sendStatus').textContent = 'Отправка результатов...';
+  $('sendStatus').className = 'send-status';
+
+  try {
+    const resp = await fetch(GAS_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    $('sendStatus').textContent = '✓ Результаты отправлены учителю';
+    $('sendStatus').className = 'send-status success';
+  } catch (e) {
+    $('sendStatus').textContent = '✗ Ошибка отправки. Сообщите учителю вручную.';
+    $('sendStatus').className = 'send-status error';
+  }
+}
+</script>
+</body>
+</html>
